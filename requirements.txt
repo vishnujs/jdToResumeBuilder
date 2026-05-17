@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+python-multipart
+jinja2
+weasyprint
+python-docx
+beautifulsoup4
+lxml
+playwright
+huggingface_hub
+llama-cpp-python
+python-dotenv
+pytest
+httpx

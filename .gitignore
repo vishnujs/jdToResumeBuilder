@@ -1,0 +1,10 @@
+env/
+venv/
+models/
+output/
+.pytest_cache/
+__pycache__/
+*.pyc
+.env
+data/applications.json
+data/applications.csv

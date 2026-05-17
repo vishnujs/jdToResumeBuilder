@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JD Resume Builder</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>JD Resume Builder</h1>
+        <nav>
+            <button class="tab-btn active" data-tab="new">New Application</button>
+            <button class="tab-btn" data-tab="history">Application History</button>
+            <button class="tab-btn" data-tab="settings">Settings</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- New Application Tab -->
+        <section id="tab-new" class="tab-content active">
+            <div class="card">
+                <h2>Job Description Input</h2>
+                <div class="input-group">
+                    <label for="jd-url">Job Posting URL</label>
+                    <input type="url" id="jd-url" placeholder="https://...">
+                    <button id="btn-fetch-url">Fetch from URL</button>
+                </div>
+                <div class="or-separator">— OR —</div>
+                <div class="input-group">
+                    <label for="jd-text">Paste Job Description</label>
+                    <textarea id="jd-text" rows="10" placeholder="Paste the full job description here..."></textarea>
+                    <div class="inline-fields">
+                        <input type="text" id="manual-company" placeholder="Company Name (optional)">
+                        <input type="text" id="manual-title" placeholder="Job Title (optional)">
+                    </div>
+                    <button id="btn-use-text">Use This Text</button>
+                </div>
+            </div>
+
+            <div id="jd-preview" class="card hidden">
+                <h2>Extracted Job Details</h2>
+                <table class="details-table">
+                    <tr><td>Company</td><td id="prev-company">-</td></tr>
+                    <tr><td>Title</td><td id="prev-title">-</td></tr>
+                    <tr><td>Location</td><td id="prev-location">-</td></tr>
+                    <tr><td>Job ID</td><td id="prev-jobid">-</td></tr>
+                    <tr><td>Posted Date</td><td id="prev-posted">-</td></tr>
+                    <tr><td>Source</td><td id="prev-source">-</td></tr>
+                </table>
+                <h3>Description Preview</h3>
+                <div id="prev-desc" class="preview-box"></div>
+            </div>
+
+            <div id="resume-actions" class="card hidden">
+                <h2>Generate Resume</h2>
+                <p>The AI will tailor your master resume to this job description.</p>
+
+                <!-- Keyword gap analysis panel -->
+                <div id="gap-panel" class="gap-panel hidden">
+                    <h3>Keyword Match Analysis</h3>
+                    <div id="gap-score" class="gap-score"></div>
+                    <div id="gap-loading" class="status hidden">Analyzing keywords...</div>
+                    <div id="gap-details" class="hidden">
+                        <p style="font-size:.85rem;color:var(--muted);margin:.25rem 0 .3rem">Missing from your resume:</p>
+                        <div id="gap-missing" class="keyword-list"></div>
+                        <p style="font-size:.85rem;color:var(--muted);margin:.25rem 0 .3rem">Already covered:</p>
+                        <div id="gap-present" class="keyword-list"></div>
+                    </div>
+                </div>
+
+                <div class="formats">
+                    <label><input type="checkbox" class="fmt-check" value="pdf" checked> PDF</label>
+                    <label><input type="checkbox" class="fmt-check" value="docx" checked> DOCX</label>
+                    <label><input type="checkbox" class="fmt-check" value="html" checked> HTML</label>
+                </div>
+                <button id="btn-generate" class="primary">Generate Tailored Resume</button>
+                <div id="gen-status" class="status"></div>
+            </div>
+
+            <div id="download-area" class="card hidden">
+                <h2>Download Resume</h2>
+                <div id="download-links"></div>
+                <div class="input-group">
+                    <label>Application Notes</label>
+                    <textarea id="app-notes" rows="3" placeholder="Any notes about this application..."></textarea>
+                    <button id="btn-log-app" class="primary">Log Application</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Tab -->
+        <section id="tab-history" class="tab-content">
+            <div class="card">
+                <h2>Application History</h2>
+                <div id="stats-row" class="stats-row hidden"></div>
+                <div class="toolbar">
+                    <input type="text" id="history-search" placeholder="Search company, title, notes...">
+                    <select id="history-status-filter">
+                        <option value="">All Statuses</option>
+                        <option value="applied">Applied</option>
+                        <option value="interview">Interview</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="offer">Offer</option>
+                        <option value="withdrawn">Withdrawn</option>
+                    </select>
+                    <button id="btn-export">Export CSV</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Company</th>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Resume</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <tr><td colspan="6" class="empty">No applications logged yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Settings Tab -->
+        <section id="tab-settings" class="tab-content">
+            <div class="card">
+                <h2>Local LLM Model</h2>
+                <div id="model-status" class="status-box"></div>
+                <div class="input-group">
+                    <label>Model Repository</label>
+                    <input type="text" id="setting-model-repo" value="Qwen/Qwen2.5-1.5B-Instruct-GGUF" readonly>
+                </div>
+                <div class="input-group">
+                    <label>Model File</label>
+                    <input type="text" id="setting-model-file" value="qwen2.5-1.5b-instruct-q4_k_m.gguf" readonly>
+                </div>
+                <button id="btn-download-model">Download / Verify Model</button>
+                <div id="model-action-status" class="status"></div>
+            </div>
+            <div class="card">
+                <h2>Master Resume</h2>
+                <p class="hint">The app accepts both <strong>JSON</strong> and <strong>Markdown (.md)</strong> formats. Upload a file or edit directly below.</p>
+                <div class="input-group">
+                    <label for="resume-upload">Upload Resume File (.md or .json)</label>
+                    <input type="file" id="resume-upload" accept=".md,.json">
+                    <button id="btn-upload-resume">Upload File</button>
+                    <div id="upload-status" class="status"></div>
+                </div>
+                <div class="input-group">
+                    <label for="master-resume-editor">Edit Master Resume (JSON or Markdown)</label>
+                    <textarea id="master-resume-editor" rows="20" placeholder="Loading..."></textarea>
+                    <button id="btn-save-master">Save Master Resume</button>
+                    <div id="save-status" class="status"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>JD Resume Builder &mdash; Local LLM powered resume tailoring</p>
+    </footer>
+
+    <div id="toast-container"></div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

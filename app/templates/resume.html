@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.personal_info.name }} - Resume</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #1f2937;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.6;
+        }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.2rem;
+        }
+        .contact {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+        h2 {
+            font-size: 1.2rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.3rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .skill-tag {
+            background: #f3f4f6;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+        }
+        .job {
+            margin-bottom: 1.25rem;
+        }
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .job-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+        .job-meta {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        ul {
+            margin: 0.4rem 0;
+            padding-left: 1.25rem;
+        }
+        li {
+            margin-bottom: 0.3rem;
+        }
+        a { color: #2563eb; text-decoration: none; }
+        @media print {
+            body { margin: 0; max-width: 100%; padding: 0; }
+            a { color: inherit; text-decoration: underline; }
+            .skill-tag { border: 1px solid #ccc; background: none; }
+        }
+        @page { size: A4; margin: 1.5cm 1.8cm; orphans: 3; widows: 3; }
+    </style>
+</head>
+<body>
+    <h1>{{ resume.personal_info.name }}</h1>
+    <div class="contact">
+        {% if resume.personal_info.location %}{{ resume.personal_info.location }} · {% endif %}
+        {% if resume.personal_info.email %}{{ resume.personal_info.email }} · {% endif %}
+        {% if resume.personal_info.phone %}{{ resume.personal_info.phone }} · {% endif %}
+        {% if resume.personal_info.linkedin %}<a href="{{ resume.personal_info.linkedin }}">LinkedIn</a> · {% endif %}
+        {% if resume.personal_info.portfolio %}<a href="{{ resume.personal_info.portfolio }}">Portfolio</a>{% endif %}
+    </div>
+
+    {% if resume.summary %}
+    <h2>Summary</h2>
+    <p>{{ resume.summary }}</p>
+    {% endif %}
+
+    {% if resume.skills %}
+    <h2>Skills</h2>
+    <div class="skills">
+        {% for skill in resume.skills %}
+        <span class="skill-tag">{{ skill }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if resume.experience %}
+    <h2>Experience</h2>
+    {% for exp in resume.experience %}
+    <div class="job">
+        <div class="job-header">
+            <span class="job-title">{{ exp.title }}</span>
+            <span class="job-meta">{{ exp.company }} | {{ exp.start_date }} – {{ exp.end_date or 'Present' }}</span>
+        </div>
+        {% if exp.highlights %}
+        <ul>
+            {% for hl in exp.highlights %}
+            <li>{{ hl }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if resume.education %}
+    <h2>Education</h2>
+    {% for edu in resume.education %}
+    <p><strong>{{ edu.degree }}</strong>, {{ edu.institution }} {% if edu.graduation_date %}({{ edu.graduation_date }}){% endif %}</p>
+    {% endfor %}
+    {% endif %}
+
+    {% if resume.projects %}
+    <h2>Projects</h2>
+    {% for proj in resume.projects %}
+    <p><strong>{{ proj.name }}</strong>{% if proj.url %} — <a href="{{ proj.url }}">{{ proj.url }}</a>{% endif %}<br>{{ proj.description }}</p>
+    {% endfor %}
+    {% endif %}
+</body>
+</html>
